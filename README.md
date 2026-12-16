@@ -1,5 +1,7 @@
 # Leashly
 
+![Leashly demo: one-line setup, proxy flow and features](docs/assets/leashly-demo.gif)
+
 Stop surprise AI bills. Leashly sits between your app and any LLM provider — enforcing spend caps, rate limits, and prompt injection protection with a single line of code.
 
 ---

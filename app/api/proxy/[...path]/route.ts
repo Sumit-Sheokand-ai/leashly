@@ -179,7 +179,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ pat
 
   let realApiKey: string;
   try {
-    realApiKey = decrypt(apiKeyRecord.encryptedKey);
+    realApiKey = decrypt(apiKeyRecord.encryptedKey, apiKeyRecord.keyHash);
   } catch (err) {
     console.error("[proxy] Decrypt failed:", err);
     return errorResponse(500, "Failed to decrypt API key — check ENCRYPTION_KEY env var");

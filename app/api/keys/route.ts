@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/session";
 import { createSupabaseAdmin } from "@/lib/supabase/admin";
-import { encrypt, generateProxyKey } from "@/lib/encryption";
+import { assertEncryptionConfigured, encrypt, generateProxyKey } from "@/lib/encryption";
 import { PLAN_LIMITS, isPro } from "@/lib/plan-limits";
 
 export async function GET() {
@@ -41,6 +41,13 @@ export async function POST(req: NextRequest) {
   const { name, provider, apiKey } = await req.json();
   if (!name || !provider || !apiKey)
     return NextResponse.json({ error: "name, provider, and apiKey are required" }, { status: 400 });
+
+  try {
+    assertEncryptionConfigured();
+  } catch (err) {
+    console.error("[keys] Refusing to save:", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Saving keys is unavailable right now" }, { status: 503 });
+  }
 
   const { data, error } = await db.from("ApiKey")
     .insert({ userId: user.id, name, provider, encryptedKey: encrypt(apiKey), keyHash: apiKey.slice(-4), proxyKey: generateProxyKey() })
